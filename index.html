@@ -1,0 +1,242 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>WASHIKU HOTEL</title>
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+<style>
+:root{
+  --gold:#d4af37;
+  --black:#0b0b0b;
+}
+body{
+  margin:0;
+  font-family:Arial, sans-serif;
+  background:var(--black);
+  color:#fff;
+}
+header{
+  background:#000;
+  padding:15px;
+  display:flex;
+  justify-content:space-between;
+  align-items:center;
+}
+.logo{
+  display:flex;
+  align-items:center;
+  gap:10px;
+}
+nav button{
+  background:var(--gold);
+  border:none;
+  padding:8px 12px;
+  cursor:pointer;
+  font-weight:bold;
+}
+section{
+  padding:20px;
+}
+.hero{
+  background:linear-gradient(rgba(0,0,0,.7),rgba(0,0,0,.7)),
+  url('https://images.unsplash.com/photo-1555992336-03a23c7b20b6');
+  background-size:cover;
+  text-align:center;
+  padding:60px 20px;
+}
+.hero h1{color:var(--gold);}
+.menu{
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(200px,1fr));
+  gap:15px;
+}
+.card{
+  background:#111;
+  border:1px solid var(--gold);
+  padding:10px;
+}
+.card img{
+  width:100%;
+  height:150px;
+  object-fit:cover;
+}
+input,select{
+  width:100%;
+  padding:6px;
+  margin:5px 0;
+}
+button.action{
+  background:var(--gold);
+  border:none;
+  width:100%;
+  padding:10px;
+  font-weight:bold;
+}
+.hidden{display:none;}
+table{
+  width:100%;
+  border-collapse:collapse;
+}
+th,td{
+  border:1px solid var(--gold);
+  padding:6px;
+}
+footer{
+  background:#000;
+  padding:15px;
+  text-align:center;
+}
+a{color:var(--gold);text-decoration:none;}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="logo">
+    <!-- SVG LOGO -->
+    <svg width="50" height="50" viewBox="0 0 100 100">
+      <circle cx="50" cy="50" r="45" fill="#d4af37"/>
+      <text x="50" y="60" text-anchor="middle" font-size="40" fill="#000">W</text>
+    </svg>
+    <strong style="color:var(--gold)">WASHIKU HOTEL</strong>
+  </div>
+  <nav>
+    <button onclick="show('home')">Home</button>
+    <button onclick="show('contact')">Contact</button>
+    <button onclick="show('admin')">Admin</button>
+    <button onclick="show('kitchen')">Kitchen TV</button>
+  </nav>
+</header>
+
+<!-- HOME -->
+<section id="home">
+  <div class="hero">
+    <h1>“Best Food, Happy Customers!”</h1>
+    <p>Enjoy delicious meals served hot and fresh at WASHIKU HOTEL 🍽️😊</p>
+  </div>
+
+  <h2>Food Menu</h2>
+  <div class="menu" id="menu"></div>
+
+  <h3>Place Order</h3>
+  <input id="tableNo" placeholder="Table Number">
+  <input id="seatNo" placeholder="Seat Number">
+  <select id="foodSelect"></select>
+  <input id="qty" type="number" placeholder="Quantity" value="1">
+  <button class="action" onclick="order()">Order & Pay (M-PESA)</button>
+</section>
+
+<!-- ADMIN -->
+<section id="admin" class="hidden">
+  <h2>Admin Login</h2>
+  <input id="adminUser" placeholder="Username">
+  <input id="adminPass" type="password" placeholder="Password">
+  <button class="action" onclick="login()">Login</button>
+
+  <div id="adminPanel" class="hidden">
+    <h3>Add / Update Food</h3>
+    <input id="fname" placeholder="Food Name">
+    <input id="fprice" placeholder="Price">
+    <input id="fimg" placeholder="Image URL">
+    <button class="action" onclick="addFood()">Save Food</button>
+  </div>
+</section>
+
+<!-- KITCHEN -->
+<section id="kitchen" class="hidden">
+  <h2>Kitchen Live Orders 📺</h2>
+  <table>
+    <thead>
+      <tr><th>Food</th><th>Qty</th><th>Table</th><th>Seat</th></tr>
+    </thead>
+    <tbody id="orders"></tbody>
+  </table>
+</section>
+
+<!-- CONTACT -->
+<section id="contact" class="hidden">
+  <h2>Contact & Location</h2>
+  <p>📍 Located in Kenya – Serving happiness daily</p>
+  <p>
+    <a href="#">Instagram</a> | 
+    <a href="#">TikTok</a> | 
+    <a href="https://wa.me/254700000000">WhatsApp</a>
+  </p>
+</section>
+
+<footer>
+  © WASHIKU HOTEL – Gold Taste, Black Excellence
+</footer>
+
+<script>
+let foods = JSON.parse(localStorage.getItem("foods")) || [
+  {name:"Chicken Fry",price:500,img:"https://images.unsplash.com/photo-1604908177522-040c47d98fef"},
+  {name:"Beef Stew",price:450,img:"https://images.unsplash.com/photo-1601050690597-df0568f70950"}
+];
+let orders = JSON.parse(localStorage.getItem("orders")) || [];
+
+function show(id){
+  document.querySelectorAll("section").forEach(s=>s.classList.add("hidden"));
+  document.getElementById(id).classList.remove("hidden");
+  render();
+}
+
+function render(){
+  let menu=document.getElementById("menu");
+  let sel=document.getElementById("foodSelect");
+  menu.innerHTML=""; sel.innerHTML="";
+  foods.forEach((f,i)=>{
+    menu.innerHTML+=`
+      <div class="card">
+        <img src="${f.img}">
+        <h4>${f.name}</h4>
+        <p>KES ${f.price}</p>
+      </div>`;
+    sel.innerHTML+=`<option value="${i}">${f.name}</option>`;
+  });
+
+  let o=document.getElementById("orders");
+  o.innerHTML="";
+  orders.forEach(or=>{
+    o.innerHTML+=`<tr><td>${or.food}</td><td>${or.qty}</td><td>${or.table}</td><td>${or.seat}</td></tr>`;
+  });
+}
+
+function order(){
+  let f=foods[foodSelect.value];
+  let o={
+    food:f.name,
+    qty:qty.value,
+    table:tableNo.value,
+    seat:seatNo.value
+  };
+  orders.push(o);
+  localStorage.setItem("orders",JSON.stringify(orders));
+
+  let msg=`Order: ${o.food}%0AQty: ${o.qty}%0ATable: ${o.table}%0ASeat: ${o.seat}`;
+  window.open("https://wa.me/254700000000?text="+msg);
+
+  alert("M-PESA Payment Initiated (Simulation)");
+  render();
+}
+
+function login(){
+  if(adminUser.value=="admin" && adminPass.value=="1234"){
+    document.getElementById("adminPanel").classList.remove("hidden");
+  }else alert("Wrong login");
+}
+
+function addFood(){
+  foods.push({name:fname.value,price:fprice.value,img:fimg.value});
+  localStorage.setItem("foods",JSON.stringify(foods));
+  alert("Food Updated");
+  render();
+}
+
+render();
+</script>
+
+</body>
+</html>
